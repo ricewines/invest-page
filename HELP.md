@@ -11,7 +11,7 @@ Get-Content D:\Users\CXH\data\secret\.env.secret.txt | ForEach-Object {$l=$_.Tri
 echo "QAZCXH_163_COM_MAIL_PASSWORD=$env:QAZCXH_163_COM_MAIL_PASSWORD";
 echo "ZHI_PU_AI_API_KEY=$env:ZHI_PU_AI_API_KEY";
 
-; $env:PATH+=";"+$env:USERPROFILE+"\AppData\Roaming\JetBrains\IntelliJIdea2026.2\node\versions\24.18.1\" ;
+; $env:PATH+=";"+$env:USERPROFILE+"\AppData\Roaming\JetBrains\IntelliJIdea2026.3\node\versions\26.13.1\" ;
 # 校验npm版本
 npm -v;
 echo "INVEST_VERSION=$env:INVEST_VERSION";
@@ -19,6 +19,15 @@ echo "INVEST_VERSION=$env:INVEST_VERSION";
 
 ```shell
 cd ~/IdeaProjects/ricewines/invest-page
+```
+
+### 1. 将环境变量版本号写入 package.json
+
+```powershell
+cd accounting-page;
+if ([string]::IsNullOrWhiteSpace($env:INVEST_VERSION)) { throw "INVEST_VERSION 未设置" }
+npm pkg set "version=$env:INVEST_VERSION";
+cd ..
 ```
 
 ```shell
@@ -38,6 +47,14 @@ if ($pkgVersion -eq $envVersion) {
     Write-Error "❌ 版本不匹配！package.json:$pkgVersion , INVEST_VERSION:$envVersion";
 };
 cd ..;
+```
+### 2. 将环境变量版本号写入 package.json
+
+```powershell
+cd invest-admin-page;
+if ([string]::IsNullOrWhiteSpace($env:INVEST_VERSION)) { throw "INVEST_VERSION 未设置" }
+npm pkg set "version=$env:INVEST_VERSION";
+cd ..
 ```
 
 ```shell
@@ -67,7 +84,7 @@ cd invest-admin-page ; npm run build ; cd ..;
 ## 3 Git 提交代码 + 打版本标签
 
 ```shell
-git add . ; git commit -m "feat: 增加与短信宝的匹配接口POST (JSON)，closes #41" ; 
+git add . ; git commit -m "feat: 增加认证和登录功能，closes #41" ; 
 # 拉取主线代码变基
 git pull origin main --rebase ;
 git tag -a v$env:INVEST_VERSION -m "发布版本$env:INVEST_VERSION" ;
