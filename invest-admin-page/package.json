@@ -1,6 +1,6 @@
 {
   "name": "invest-admin-page",
-  "version": "0.1.43",
+  "version": "0.1.44",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "vant": "^4.10.2",
-    "vue-router": "^5.5.1"
+    "vue-router": "^5.5.3"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^6.0.11",

@@ -12,6 +12,10 @@ export default defineConfig({
             "/invest/macro/api": {
                 target: "http://[::1]:6012",
             },
+            // 统一认证中心：验证码登录/登出
+            "/invest/auth/api": {
+                target: "http://[::1]:6013",
+            },
         }
     },
 })
