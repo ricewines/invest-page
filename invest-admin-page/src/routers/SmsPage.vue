@@ -88,6 +88,7 @@ import {
   List as VanList,
   Popup as VanPopup
 } from 'vant'
+import { getToken, clearTokens } from '../auth'
 // 筛选条件：发送号码
 const filterSender = ref('')
 // 表格数据列表
@@ -102,8 +103,10 @@ const unreadCount = ref(0)
 const detailVisible = ref(false)
 // 当前打开详情的短信记录
 const currentRow = ref({})
-// SSE 实例
-let sse = null
+// SSE 实例（原生 EventSource 通过 access_token 查询参数传递令牌）
+let sse: EventSource | null = null
+// 连续重连失败次数，超过阈值视为登录失效跳转登录页，避免 401 无限重连
+let sseRetryCount = 0
 
 // van-list 上拉加载状态
 const loading = ref(false)
@@ -231,7 +234,14 @@ async function openDetail(row) {
  */
 function connectSSE() {
   const clientId = 'client_' + Date.now()
-  sse = new EventSource(`${BASE_URL}/sys/sms/subscribe?clientId=${clientId}`)
+  // 原生 EventSource 无法设置请求头，token 通过查询参数传递（后端拦截器已支持 access_token）
+  const token = getToken() || ''
+  const url = `${BASE_URL}/sys/sms/subscribe?clientId=${clientId}&access_token=${encodeURIComponent(token)}`
+  sse = new EventSource(url)
+  // 连接建立成功，重置失败计数
+  sse.onopen = () => {
+    sseRetryCount = 0
+  }
   sse.addEventListener('new-sms', async () => {
     // 收到新短信，重新加载列表与未读计数
     await loadList()
@@ -240,9 +250,15 @@ function connectSSE() {
       new Notification('收到新短信')
     }
   })
-  // SSE 异常断开，3秒后自动重连
+  // SSE 异常断开，3 秒后自动重连；连续失败多次视为登录失效，跳转登录页
   sse.onerror = () => {
-    sse.close()
+    sse?.close()
+    sseRetryCount++
+    if (sseRetryCount >= 5) {
+      clearTokens()
+      location.href = '/invest-admin-page/login'
+      return
+    }
     setTimeout(connectSSE, 3000)
   }
 }
