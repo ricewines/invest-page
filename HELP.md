@@ -84,7 +84,7 @@ cd invest-admin-page ; npm run build ; cd ..;
 ## 3 Git 提交代码 + 打版本标签
 
 ```shell
-git add . ; git commit -m "feat: 增加认证和登录功能，closes #41" ; 
+git add . ; git commit -m "feat: 修复认证功能，补全sse使用认证功能 #42" ; 
 # 拉取主线代码变基
 git pull origin main --rebase ;
 git tag -a v$env:INVEST_VERSION -m "发布版本$env:INVEST_VERSION" ;
